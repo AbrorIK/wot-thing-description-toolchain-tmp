@@ -1,13 +1,8 @@
 # LinkML Naming Conventions
 
-**Author:** Mahda Noura (mahda.noura@siemens.com)
-**Date:** 29.10.2026
-
----
-
 Naming and structural conventions for the WoT LinkML schemas under `resources/schemas/`.
 
-For the complete annotation API, see [WoT Custom Annotations](wot-custom-annotations.md). For postprocessor conventions, see [Postprocessor Conventions](postprocessor-conventions.md).
+For the complete annotation API, see [WoT Custom Annotations](annotations.md). For postprocessor conventions, see [Postprocessor Conventions](../contributing/postprocessors.md).
 
 ---
 
@@ -24,7 +19,7 @@ InteractionAffordance:  # correct — matches td:InteractionAffordance
 
 **Rule: every class that has a published WoT ontology counterpart must carry `class_uri`.**
 
-Rationale: without `class_uri`, OWL and SHACL generators produce blank-node classes not linked to the WoT ontology.
+Rationale: without `class_uri`, the OWL and SHACL generators derive the class IRI from the schema's `default_prefix` and the class name, which need not be the published WoT term.
 
 ```yaml
 Thing:
@@ -35,9 +30,9 @@ Thing:
     and interfaces are described by a WoT Thing Description.
 ```
 
-**Rule: only `Thing` carries `tree_root: true`.**
+**Rule: among the vocabulary schemas, only `Thing` carries `tree_root: true`.**
 
-Rationale: `tree_root` determines the JSON Schema entry point and the first HTML vocabulary table. Multiple tree roots cause ambiguous validator behavior.
+Rationale: one tree root keeps the schema's entry class unambiguous for LinkML tools. The JSON Schema entry point is set separately, by `generators.jsonschema.top_class` in `wot-toolchain.yaml` (`JsonThing`, defined with `tree_root: true` in the profile `profiles/td_jsonschema.yaml`).
 
 ---
 
@@ -45,15 +40,17 @@ Rationale: `tree_root` determines the JSON Schema entry point and the first HTML
 
 **Rule: use camelCase for slot names, matching the TD JSON property name directly.**
 
-Rationale: slot names in this project use camelCase (e.g., `securityDefinitions`, `schemaDefinitions`, `uriVariables`) to match the W3C TD representation. This differs from the general LinkML convention of snake_case but is aligned with TD 1.1. terms.
+Rationale: slot names in this project use camelCase (e.g., `securityDefinitions`, `schemaDefinitions`, `uriVariables`) to match the W3C TD representation. This differs from the general LinkML convention of snake_case but is aligned with TD 1.1 terms.
 
 ```yaml
 slots:
   securityDefinitions:
-    slot_uri: td:definesSecurityScheme
     description: >-
-      Set of named security scheme definitions.
-    range: SecurityScheme
+      A Thing may define abstract security schemes, used to configure the secure access of (a set of) affordance(s).
+    slot_uri: td:definesSecurityScheme
+    domain: Thing
+    annotations:
+      jsonld_container: "@id"
 ```
 
 **Rule: every slot that maps to a published WoT ontology property must carry `slot_uri`.**
@@ -65,7 +62,7 @@ Rationale: without `slot_uri`, the slot generates a local property not linked to
 Rationale: omitting `range` silently inherits `default_range: string`. An implicit range is a latent bug — when someone changes `default_range`, every rangeless slot changes with it.
 
 ```yaml
-# Wrong — relies on default_range
+# Wrong — relies on default_range (an attribute of PropertyAffordance)
 observable:
   slot_uri: td:isObservable
 
@@ -85,8 +82,9 @@ Rationale: enums occupy the same namespace as classes in JSON Schema `$defs`. Co
 
 ```yaml
 enums:
-  OperationType:
-    description: Well-known operation types for WoT interactions.
+  OperationType:   # hypermedia.yaml
+    enum_uri: td:OperationType
+    description: Well-known operation types for WoT interaction model.
     permissible_values:
       readproperty:
         description: Identifies the read operation on Property Affordances.
@@ -114,12 +112,15 @@ Rationale: descriptions drive generated HTML enum tables. Missing descriptions p
 | `hypermedia.yaml` | `hctl:` |
 | `wot_security.yaml` | `wotsec:` |
 | `jsonschema.yaml` | `jsonschema:` |
+| `thing_model.yaml` (not in `wot-toolchain.yaml` yet) | `tm:` |
+
+`profiles/td_jsonschema.yaml` owns no namespace: it imports `thing_description` with `default_prefix: td` and narrows it for the JSON Schema only.
 
 Rationale: namespace ownership prevents vocabulary bleeding across files. A `td:` term in `hypermedia.yaml` creates confusing provenance in the generated ontology.
 
-**Rule: `thing_description.yaml` imports the other three. No reverse imports.**
+**Rule: `thing_description.yaml` is the root schema and imports the other three.**
 
-Rationale: a single import direction keeps the dependency graph acyclic and prevents circular generation.
+The other schemas import what they reference: `hypermedia.yaml` imports `jsonschema` and `wot_security`, and `jsonschema.yaml` and `wot_security.yaml` import `thing_description`. The import graph is therefore cyclic; LinkML loads each schema once, so this works. Generate from the root schema.
 
 ```yaml
 # thing_description.yaml
@@ -132,7 +133,7 @@ imports:
 
 **Rule: terms must not cross namespace boundaries.**
 
-A slot with `slot_uri: td:hasPropertyAffordance` belongs in `thing_description.yaml`, not in `hypermedia.yaml`. If a slot needs to reference a term from another namespace, define it in the owning file and use `slot_usage` in the consuming class.
+A slot with `slot_uri: td:hasPropertyAffordance` belongs in `thing_description.yaml`, not in `hypermedia.yaml`. One existing exception: `OperationType` lives in `hypermedia.yaml` with `enum_uri: td:OperationType`. If a slot needs to reference a term from another namespace, define it in the owning file and use `slot_usage` in the consuming class.
 
 ---
 
@@ -212,12 +213,14 @@ Rationale: `description` is plain text. Markup in `description` renders as liter
 
 **Rule: use `see_also` to link a slot or class to its W3C spec section URL or a related ontology term.**
 
-Rationale: `see_also` provides discoverability without affecting generated output. Maintainers can trace schema terms back to the spec.
+Rationale: `see_also` lets maintainers trace schema terms back to the spec. The OWL generator emits it as `rdfs:seeAlso`.
 
 ```yaml
-supportContact:
-  slot_uri: td:supportContact
-  see_also: schema:contactPoint
+# thing_description.yaml
+version:
+  slot_uri: td:hasVersionInfo
+  see_also:
+    - schema:version
 ```
 
 ---
@@ -271,11 +274,17 @@ This works because the slot has `inlined: true` and `multivalued: true`, and the
 {
   "description": "Set of form hypermedia controls that describe how an operation can be performed. ...",
   "items": {
-    "$ref": "#/$defs/Form"
+    "allOf": [
+      {"$ref": "#/$defs/RootForm"},
+      {"$ref": "#/$defs/Form_element_root_ops"}
+    ]
   },
+  "minItems": 1,
   "type": "array"
 }
 ```
+
+Affordance forms reference `Form_element_property_ops`, `Form_element_action_ops` or `Form_element_event_ops` directly.
 
 **Pattern 3 — Array without inlining:**
 
@@ -283,7 +292,7 @@ Slots without `inlined: true` emit references or scalar values. Generated JSON S
 
 ```json
 {
-  "description": "Set of security definition names, chosen from those defined in securityDefinitions. ...",
+  "description": "A security configuration is a security scheme applied to a (set of) affordance(s).",
   "oneOf": [
     {
       "type": "string"
@@ -319,7 +328,9 @@ Since the identifier slot is a structural artifact of JSON serialization (the ma
 
 | Class | Identifier slot | Effect | Parent slots that become maps |
 |-------|----------------|--------|-------------------------------|
-| `InteractionAffordance` | `name` | Affordance name = JSON map key | `properties`, `actions`, `events`, `uriVariables` |
+| `InteractionAffordance` | `name` | Affordance name = JSON map key | `properties`, `actions`, `events` |
+| `DataSchema` | `name` | Schema name = JSON map key | `uriVariables`, `schemaDefinitions` |
+| `SecurityScheme` | `security_scheme_key` | Security definition name = JSON map key | `securityDefinitions` |
 | `MultiLanguage` | `language_tag` | Language tag = JSON map key | `titles`, `descriptions` |
 
 ---
@@ -332,7 +343,7 @@ Since the identifier slot is a structural artifact of JSON serialization (the ma
 4. Add `spec_description` if HTML version needs markup or RFC refs.
 5. Add all slots with explicit `range`, `required` list, and `slot_uri` where applicable.
 6. If the class appears as a range on another slot, verify the other slot has `inlined: true` if instances are embedded.
-7. Run `/verify`.
+7. Regenerate and check the result as described in [Checking a change](../editing-schemas/checking-a-change.md).
 
 ---
 
@@ -345,7 +356,7 @@ Since the identifier slot is a structural artifact of JSON serialization (the ma
 5. Set `inlined: true` if the range is a class and instances are embedded.
 6. Add to the class `required:` list if normative.
 7. Write both `description` and `spec_description` (if different).
-8. Run `/verify`.
+8. Regenerate and check the result as described in [Checking a change](../editing-schemas/checking-a-change.md).
 
 ---
 

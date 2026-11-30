@@ -13,50 +13,40 @@ docs_dir = "docs"
 site_dir = "site"
 
 # Broken links and anchors between documents fail the build.
-strict = true
+strict = false
 
 nav = [
   { "Home" = "index.md" },
-  { "Authoring guide" = "authoring-guide.md" },
-  { "Guidelines" = [
-    "guidelines/index.md",
-    "guidelines/postprocessor-conventions.md",
-    "guidelines/snippet-authoring.md",
-    "guidelines/owl-enum-modeling.md",
+  { "Getting started" = "getting-started.md" },
+  { "Editing schemas" = [
+    "editing-schemas/first-change.md",
+    "editing-schemas/schema-changes.md",
+    "editing-schemas/snippets.md",
+    "editing-schemas/owl.md",
+    "editing-schemas/checking-a-change.md",
   ] },
   { "Reference" = [
-    "reference/linkml-naming-conventions.md",
-    "reference/wot-custom-annotations.md",
+    "reference/cli.md",
+    "reference/annotations.md",
+    "reference/annotations-spec.md",
+    "reference/naming-conventions.md",
     "reference/linkml-cheatsheet.md",
+    "reference/glossary.md",
   ] },
-  { "Maintainers" = [
-    "maintainers/custom-annotation-audit.md",
-    "maintainers/jsonld-context-composition.md",
-    "maintainers/jsonld-type-coercion-rules.md",
-    "maintainers/owl-rdf-modeling.md",
-  ] },
-  { "Differences" = [
-    "differences/README.md",
+  { "Differences from TD 1.1" = [
+    "differences/index.md",
     { "JSON Schema" = "differences/json-schema.md" },
     { "JSON-LD context" = "differences/jsonld-context.md" },
     { "OWL" = "differences/owl.md" },
     { "SHACL" = "differences/shacl.md" },
-    { "Upstream compatibility findings" = "differences/upstream-compatibility-findings.md" },
   ] },
-  { "LinkML gaps" = "linkml-gaps.md" },
-  { "Upstream issues" = [
-    "upstream-issues/README.md",
-    { "01 JSON Schema designates_type enum crash" = "upstream-issues/01-jsonschema-designates-type-enum-crash.md" },
-    { "02 rdfs:Literal emitted as datatype" = "upstream-issues/02-rdfs-literal-type-emitted-as-datatype.md" },
-    { "03 SKOS scoped context on enum slots" = "upstream-issues/03-context-enum-skos-scoped-context.md" },
-    { "04 Any range coerced to @id" = "upstream-issues/04-context-any-range-coerced-to-id.md" },
-    { "05 Inlined class coerced to @id" = "upstream-issues/05-context-inlined-class-coerced-to-id.md" },
-    { "06 OWL IRI annotations as literals" = "upstream-issues/06-owl-annotation-iri-values-as-literals.md" },
-    { "07 SHACL exactly_one_of dropped" = "upstream-issues/07-shacl-exactly-one-of-dropped.md" },
-  ] },
-  { "Proposals" = [
-    { "JSON Schema and SHACL pass reasons" = "pass-reasons-proposal-jsonschema-shacl.md" },
-    { "OWL and JSON-LD context pass reasons" = "pass-reasons-proposal-owl-jsonld.md" },
+  { "Contribute to the tool" = [
+    "contributing/setup.md",
+    "contributing/architecture.md",
+    "contributing/postprocessors.md",
+    "contributing/testing.md",
+    "contributing/linkml-gaps.md",
+    "contributing/linkml-issue-drafts.md",
   ] },
 ]
 

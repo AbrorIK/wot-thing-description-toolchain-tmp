@@ -1,13 +1,8 @@
 # LinkML Cheatsheet
 
-**Author:** Mahda Noura (mahda.noura@siemens.com)
-**Date:** 29.10.2026
-
----
-
-Quick reference for LinkML features used in WoT schemas. 
+Quick reference for LinkML features used in WoT schemas.
 For detailed LinkML documentation, see [LinkML docs](https://linkml.io/linkml/).
-For detailed WoT LinkML conventions, see [docs/guidelines/](guidelines/index.md).
+For detailed WoT LinkML conventions, see the [naming conventions](naming-conventions.md).
 
 ---
 
@@ -24,7 +19,7 @@ For detailed WoT LinkML conventions, see [docs/guidelines/](guidelines/index.md)
 | `prefixes` / `default_prefix` | Namespace declarations | RDF/OWL only — no JSON Schema effect |
 | `default_range` | Fallback `range` when none set | avoid relying on this — always set `range` explicitly |
 
-Use `attributes` when a slot belongs to exactly one class. Use `slots` when shared. See [naming conventions §9](guidelines/linkml-naming-conventions.md#9-slot-definitions-top-level-vs-class-level).
+Use `attributes` when a slot belongs to exactly one class. Use `slots` when shared. See [naming conventions §9](naming-conventions.md#9-slot-definitions-top-level-vs-class-level).
 
 ---
 
@@ -34,9 +29,8 @@ Use `attributes` when a slot belongs to exactly one class. Use `slots` when shar
 |---|---|---|
 | `is_a` | Single inheritance | parent properties merged into subclass |
 | `mixins` | Inject slots from mixin class(es) | mixin properties merged in |
-| `mixin: true` | Mark class as mixin (not standalone) | no `$defs` entry emitted |
-| `abstract: true` | Base class only — cannot appear as instance in data | class may or may not appear in `$defs` depending on postprocessors (e.g., `InteractionAffordance` is removed by `jsonschema_flatten_subclasses`) |
-| `tree_root: true` | Entry point for JSON Schema validation | becomes root schema object — only `Thing` has this |
+| `abstract: true` | Base class only — cannot appear as instance in data | no effect by itself; an abstract class keeps its definition (e.g., `InteractionAffordance`) |
+| `tree_root: true` | Entry point for JSON Schema validation | marks the entry class for LinkML tools — `Thing` is the only vocabulary class with this; the JSON Schema entry point is `generators.jsonschema.top_class` |
 | `slot_usage` | Override slot constraints per-class | overrides property constraints in that class's `$defs` entry |
 | `extra_slots: allowed: true` | Allow unknown properties | `additionalProperties: true` |
 | `class_uri` | RDF class IRI (e.g., `td:Thing`) | no JSON Schema effect — required for OWL/SHACL |
@@ -79,23 +73,24 @@ The combination of `inlined`, `multivalued`, and `identifier` determines the JSO
 Example: `properties` slot → dict because `PropertyAffordance` has `name` with `identifier: true`.
 Example: `forms` slot → array because `Form` has no identifier slot.
 
-Full details with generated JSON Schema output: [naming conventions §10](guidelines/linkml-naming-conventions.md#10-inlined-true--embedding-vs-map-vs-array).
+Full details with generated JSON Schema output: [naming conventions §10](naming-conventions.md#10-inlined-true--embedding-vs-map-vs-array).
 
 ---
 
 ## Rules (Conditional Constraints)
 
-Used on `Link` class in `hypermedia.yaml`: when `rel` equals `"icon"`, `sizes` becomes required.
+Used on `Link` class in `hypermedia.yaml`: a link that has `sizes` must have `rel: "icon"`.
 
 ```yaml
 rules:
   - preconditions:
       slot_conditions:
-        rel:
-          equals_string: "icon"
+        sizes:
+          required: true
     postconditions:
       slot_conditions:
-        sizes:
+        rel:
+          equals_string: "icon"
           required: true
 ```
 
@@ -117,7 +112,7 @@ rules:
 | `description` on a value | Appears in generated HTML enum tables |
 | `comments` on a value | Internal metadata; extractable via `comment:<prefix>` in an `%enum_rows(...)%` marker of a section prose file |
 
-Permissible value keys must match the W3C spec exactly (typically lowercase). See [naming conventions §3](guidelines/linkml-naming-conventions.md#3-enum-naming).
+Permissible value keys must match the W3C spec exactly (typically lowercase). See [naming conventions §3](naming-conventions.md#3-enum-naming).
 
 ---
 
@@ -132,6 +127,6 @@ Permissible value keys must match the W3C spec exactly (typically lowercase). Se
 | `see_also` | Related IRIs — discoverability for maintainers |
 | `deprecated` | Marks obsolete terms |
 
-`description` and `spec_description` must stay in sync (same meaning, different markup). See [naming conventions §7](guidelines/linkml-naming-conventions.md#7-description-and-spec_description-sync).
+`description` and `spec_description` must stay in sync (same meaning, different markup). See [naming conventions §7](naming-conventions.md#7-description-and-spec_description-sync).
 
-For the full annotation API (`spec_description`, `spec_default`, `jsonschema_*`, etc.), see [custom annotations](guidelines/wot-custom-annotations.md).
+For the full annotation API (`spec_description`, `spec_default`, `jsonschema_*`, etc.), see [custom annotations](annotations.md).

@@ -1,47 +1,55 @@
 # WoT Toolchain
 
-**Author:** Abrorkhon Inomkhujaev
-**Date:** 24.11.2026
+The WoT Toolchain generates Web of Things (WoT) resources from LinkML schema modules: the JSON Schema, the JSON-LD context, SHACL shapes, OWL ontologies, class-hierarchy diagrams, the merged LinkML schema, and the ReSpec Thing Description specification with its assertion inventory.
 
----
+The JSON Schema, the JSON-LD context and the specification with its assertion inventory are the release targets. The OWL, SHACL and diagram outputs are experimental: they are generated and partly covered by tests, but have no snapshot and are not yet checked for consistency in CI.
 
-The WoT Toolchain generates Web of Things (WoT) resources from LinkML schema modules: the JSON Schema, the JSON-LD context, SHACL shapes, OWL ontologies, class-hierarchy diagrams, and the ReSpec Thing Description specification with its assertion inventory. These pages are for contributors who author the schemas or maintain the toolchain.
-
-> This work area is in progress. The toolchain is intended to be integrated into the official [TD](https://github.com/w3c/wot-thing-description/) repository after review and Working Group consensus.
-
-## Getting started
-
-Requirements: Python 3.14, [uv](https://docs.astral.sh/uv/), and [Graphviz](https://graphviz.org/) for the class-hierarchy diagrams.
-
-```bash
-git clone https://github.com/w3c/wot-thing-description-toolchain-tmp.git
-cd wot-thing-description-toolchain-tmp
-uv sync --locked
-uv run wot-toolchain generate-wot-resources
-uv run pytest tests/ -v
-```
-
-The project config file `wot-toolchain.yaml` lists the generators to run, the schemas they read and the files they write. Run `uv run wot-toolchain generate-wot-resources --help` for all options. The [README](https://github.com/w3c/wot-thing-description-toolchain-tmp#readme) covers installing a tagged release in another repository.
+The toolchain is a command-line tool. A repository that owns LinkML schemas installs it and runs it to generate these files; the first such repository is meant to be [`w3c/wot-thing-description`](https://github.com/w3c/wot-thing-description).
 
 ## Where to start
 
-| If you want to | Read |
-|----------------|------|
-| Change the td-next vocabulary | [Authoring td-next with LinkML](authoring-guide.md) |
-| Follow the schema and code conventions | [Guidelines](guidelines/index.md) |
-| Look up an annotation or naming rule | [WoT Custom Annotations](reference/wot-custom-annotations.md), [LinkML Naming Conventions](reference/linkml-naming-conventions.md), [LinkML Cheatsheet](reference/linkml-cheatsheet.md) |
-| Understand how an artifact is composed | [Maintainers](maintainers/jsonld-context-composition.md) |
-| Check how the output differs from TD 1.1 | [Differences](differences/README.md) |
-| See what LinkML cannot express yet | [LinkML gaps](linkml-gaps.md), [Upstream issues](upstream-issues/README.md) |
+The navigation bar groups these pages by reader. Pick the section that matches what you want to do.
+
+### Getting started
+
+For anyone who wants to run the toolchain. [Getting started](getting-started.md) is one page: install the toolchain, write a config file for your own LinkML schemas, and run it.
+
+### Editing schemas
+
+For people working in the Thing Description repository who write or change its LinkML schema files, run the toolchain and check what it generates.
+
+- [Your first schema change](editing-schemas/first-change.md): what the toolchain produces, how the files fit together, and a worked example that adds a property to the Thing Description.
+- [Schema changes](editing-schemas/schema-changes.md): variations on the worked example: required and multivalued properties, default values, enumerations, class ranges, new classes, new schema files and snippets.
+- [Snippets](editing-schemas/snippets.md): writing the TD and TM JSON examples shown in the generated specification.
+- [OWL ontologies](editing-schemas/owl.md): how to write a schema so its OWL ontology comes out right.
+- [Checking a change](editing-schemas/checking-a-change.md): reading the generation output, comparing it with the previous output, and reviewing the specification.
+
+### Reference
+
+For looking things up while you work.
+
+- [CLI](reference/cli.md): commands, options and exit statuses of `wot-toolchain`, and where the keys of `wot-toolchain.yaml` are described.
+- [Annotations](reference/annotations.md): the custom annotations the toolchain adds to LinkML, and when to use each one.
+- [Specification annotations](reference/annotations-spec.md): the `spec_*` annotations that control how classes and slots appear in the generated specification.
+- [Naming conventions](reference/naming-conventions.md): how to name and structure classes, slots and enumerations in the schemas.
+- [LinkML cheatsheet](reference/linkml-cheatsheet.md): the LinkML features the schemas use.
+- [Glossary](reference/glossary.md): words these pages use with a meaning of their own.
+
+### Differences from TD 1.1
+
+For people who review the generated artifacts. [Differences from TD 1.1](differences/index.md) records how each generated artifact differs from the one published with TD 1.1, and the defects found in the published ones, with pages for [JSON Schema](differences/json-schema.md), [JSON-LD context](differences/jsonld-context.md), [OWL](differences/owl.md) and [SHACL](differences/shacl.md).
+
+### Contribute to the tool
+
+For people who work on this repository: the Python code, the tests and these pages.
+
+- [Set up a checkout](contributing/setup.md): clone, install, generate and test.
+- [Architecture](contributing/architecture.md): how a run turns a config file and schemas into artifacts.
+- [Postprocessors](contributing/postprocessors.md): when and how to adjust the output of the LinkML generators.
+- [Testing](contributing/testing.md): the test suite, snapshots, approved divergences, and CI.
+- [LinkML gaps](contributing/linkml-gaps.md): where the LinkML generators fall short, and what the toolchain does about it.
+- [LinkML issue drafts](contributing/linkml-issue-drafts.md): issues not yet filed with LinkML.
 
 ## Generated artifacts
 
 A preview of the generated specification and artifacts is published with this site under [gens/](/wot-thing-description-toolchain-tmp/gens/). It is temporary: the artifacts are meant to be published from the repository that owns the schemas.
-
-## Previewing these pages
-
-```bash
-uv run --group docs zensical serve
-```
-
-This serves the site at <http://127.0.0.1:8000/> and rebuilds on every change under `docs/`.

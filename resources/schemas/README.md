@@ -4,9 +4,9 @@ The LinkML schemas in this directory are the single source of truth for all gene
 
 `profiles/` holds schemas that import a vocabulary schema and narrow it for one generator only, such as `profiles/td_jsonschema.yaml` for the JSON Schema (`generators.jsonschema.schema` in `wot-toolchain.yaml`).
 
-For schema authoring rules, see the [modeling guidelines](../../docs/guidelines/index.md):
+For schema authoring rules, see the [Editing schemas](../../docs/editing-schemas/first-change.md) pages and:
 
-- [LinkML Naming Conventions](../../docs/reference/linkml-naming-conventions.md) — class/slot naming, URIs, `slot_usage`, `inlined`, `identifier`, checklists
-- [WoT Custom Annotations](../../docs/reference/wot-custom-annotations.md) — `spec_*`, `jsonschema_*` and `jsonld_*` annotations, native LinkML features
-- [Postprocessor Conventions](../../docs/guidelines/postprocessor-conventions.md) — writing and maintaining postprocessors
-- [LinkML gaps](../../docs/known-linkml-gaps.md) — confirmed generator limitations and workarounds
+- [Naming conventions](../../docs/reference/naming-conventions.md) — class/slot naming, URIs, `slot_usage`, `inlined`, `identifier`, checklists
+- [Annotations](../../docs/reference/annotations.md) and [Specification annotations](../../docs/reference/annotations-spec.md) — `jsonschema_*`, `jsonld_*` and `spec_*` annotations, native LinkML features
+- [Postprocessors](../../docs/contributing/postprocessors.md) — writing and maintaining postprocessors
+- [LinkML gaps](../../docs/contributing/linkml-gaps.md) — confirmed generator limitations and workarounds
