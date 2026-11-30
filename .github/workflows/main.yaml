@@ -32,6 +32,9 @@ jobs:
         # the schemas still have known lint issues, so this does not fail the build yet
         run: uv run linkml-lint resources/schemas/ || true
 
+      - name: Docs build
+        run: uv run --group docs zensical build --strict
+
   build:
     name: Build resources & package
     needs: static-analysis
