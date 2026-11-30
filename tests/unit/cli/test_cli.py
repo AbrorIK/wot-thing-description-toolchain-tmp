@@ -186,3 +186,49 @@ def test_one_property_with_one_range_in_two_classes_is_generated(tmp_path):
     assert list(ontology.objects(rdflib.URIRef("https://example.org/probe#local"), rdflib.RDFS.range)) == [
         rdflib.XSD.integer
     ]
+
+
+def test_spec_is_generated_from_another_working_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    config = _config(tmp_path, "spec", output=str(tmp_path / "gens" / "index.html"))
+    result = CliRunner().invoke(main, ["generate-wot-resources", "-c", str(config)])
+    assert result.exit_code == 0
+    assert (tmp_path / "gens" / "index.html").stat().st_size > 0
+    assert (tmp_path / "gens" / "static" / "visualization" / "binding-templates.svg").is_file()
+
+
+def test_spec_without_figures_copies_none(tmp_path):
+    config = _config(tmp_path, "spec", output=str(tmp_path / "gens" / "index.html"))
+    data = yaml.safe_load(config.read_text(encoding="utf-8"))
+    del data["generators"]["spec"]["figures"]
+    config.write_text(yaml.safe_dump(data), encoding="utf-8")
+    result = CliRunner().invoke(main, ["generate-wot-resources", "-c", str(config)])
+    assert result.exit_code == 0
+    assert not (tmp_path / "gens" / "static").exists()
+
+
+def _spec_without_snippets_and_glossary(tmp_path: Path, template_body: str) -> Path:
+    """Write a config whose spec has no snippets and no glossary, and a template with one slot per section."""
+    template = tmp_path / "index.template.html"
+    config = _config(tmp_path, "spec", output=str(tmp_path / "gens" / "index.html"), template=str(template))
+    data = yaml.safe_load(config.read_text(encoding="utf-8"))
+    spec = data["generators"]["spec"]
+    del spec["snippets"], spec["glossary"]
+    slots = "".join(f'<section id="{section["id"]}">%s</section>' for section in spec["sections"])
+    template.write_text(f"<html><body>{template_body}{slots}</body></html>", encoding="utf-8")
+    config.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return config
+
+
+def test_spec_is_generated_without_snippets_and_glossary(tmp_path):
+    config = _spec_without_snippets_and_glossary(tmp_path, "")
+    result = CliRunner().invoke(main, ["generate-wot-resources", "-c", str(config)])
+    assert result.exit_code == 0
+    assert 'id="thing"' in (tmp_path / "gens" / "index.html").read_text(encoding="utf-8")
+
+
+def test_snippet_in_template_without_snippets_directory_is_rejected(tmp_path, caplog):
+    config = _spec_without_snippets_and_glossary(tmp_path, "%snippet('simple-td')%")
+    result = CliRunner().invoke(main, ["generate-wot-resources", "-c", str(config)])
+    assert result.exit_code != 0
+    assert "simple-td" in caplog.text + result.output

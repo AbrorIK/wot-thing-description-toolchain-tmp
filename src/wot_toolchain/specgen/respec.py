@@ -6,12 +6,19 @@ import re
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pathlib import Path
 
+from ..errors import GenerationError
+
 _SNIPPET_PLACEHOLDER_RE = re.compile(r"%snippet\('([^']+)'\)%")
 
 
-def process_snippet_placeholders(text: str, snippets_dir: Path, templates_dir: Path) -> str:
+def process_snippet_placeholders(text: str, snippets_dir: Path | None, templates_dir: Path) -> str:
     """Replace %snippet('name')% with rendered HTML. Auto-detects groups from manifest."""
     from .snippets import render_snippet, render_snippet_group, _load_manifest
+
+    if snippets_dir is None:
+        if names := sorted(set(_SNIPPET_PLACEHOLDER_RE.findall(text))):
+            raise GenerationError(f"The template uses snippets {names} but the config names no snippets directory.")
+        return text
 
     manifest = _load_manifest(snippets_dir)
     groups = manifest.get("groups", {})
@@ -55,6 +62,7 @@ def assemble(
         final_content = template_path.read_text(encoding="utf-8")
     for fragment in fragments_html:
         final_content = final_content.replace(placeholder, fragment, 1)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(final_content, encoding="utf-8")
     if final_content.count(placeholder) > 0:
         logging.warning(

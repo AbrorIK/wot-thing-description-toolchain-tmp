@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import partial
 from html import escape
+from importlib.resources import files
 import logging
 import re
 import yaml
@@ -16,11 +17,11 @@ from ..errors import GenerationError, SchemaError
 from ..schema_utils import SchemaStore
 from ..specgen.bikeshed_processor import process_fragments
 from ..specgen.prose import SectionProse
-from ..specgen.respec import build_jinja_env, assemble
+from ..specgen.respec import assemble, build_jinja_env, process_snippet_placeholders
 from ..specgen.tables import collect_slot_rows
 from ..specgen.assertions import html_assertions_to_csv
 
-JINJA_TEMPLATE_DIR = Path('resources') / 'jinja_templates'
+JINJA_TEMPLATE_DIR = Path(str(files("wot_toolchain") / "specgen" / "templates"))
 CORE_SCHEMA_PLACEHOLDER = "%s"
 
 
@@ -226,10 +227,6 @@ def generate_respec_spec(
             section_classes_to_render = [
                 cls for cls in section_classes_to_render if cls not in non_core_classes
             ]
-        # Enforce 'Thing' first
-        if 'Thing' in section_classes_to_render:
-            section_classes_to_render.remove('Thing')
-            section_classes_to_render.insert(0, 'Thing')
         for cls in section_classes_to_render:
             cdef = sv.get_class(cls)
             if not cdef:
@@ -295,14 +292,9 @@ def generate_respec_spec(
     section_ids = list(spec.sections.keys())
     sections_content = process_fragments(section_ids, sections_content, spec.glossary)
 
-    rendered_template = None
-    if spec.snippets.is_dir():
-        rendered_template = spec.template.read_text(encoding="utf-8")
-        if spec.snippets and spec.snippets.is_dir():
-            from ..specgen.respec import process_snippet_placeholders
-            rendered_template = process_snippet_placeholders(
-                rendered_template, spec.snippets, JINJA_TEMPLATE_DIR
-            )
+    rendered_template = process_snippet_placeholders(
+        spec.template.read_text(encoding="utf-8"), spec.snippets, JINJA_TEMPLATE_DIR
+    )
 
     assemble(
         spec.template,
