@@ -1,6 +1,106 @@
 # Configuration
 
-`wot-toolchain.yaml` at the repository root tells the toolchain which schemas to read, what to generate and where. Paths are relative to the file's directory. This is the configuration of the Thing Description:
+Your project needs a `wot-toolchain.yaml` file at its root.
+It tells the toolchain which schemas to read, what to generate and where.
+
+## Project structure
+
+```text
+my-project/
+├─ resources/
+│  ├─ schemas/
+│  │  └─ your_schema.yaml   ← your LinkML schema(s)
+│  └─ gens/                 ← generated files land here
+├─ src/
+│  └─ ...                   ← your own code (not read by the tool)
+└─ wot-toolchain.yaml       ← the config, next to resources/
+```
+
+## Required Fields
+
+There are four required fields you have to fill in the `wot-toolchain.yaml` before running the tool:
+
+### `root_schema`
+
+The schema the tool opens first. It loads every schema this file imports, too.
+
+```text
+root_schema ──► main.yaml
+                  │ imports
+                  ├─ part_a.yaml
+                  └─ part_b.yaml   ← all three are loaded
+```
+
+Pick the schema that imports the others. If you have only one schema, use that one.
+
+```yaml
+root_schema: resources/schemas/main.yaml
+```
+
+### `output_dir`
+
+The folder where generated files are written. Required.
+
+```yaml
+output_dir: resources/gens
+```
+
+```text
+resources/gens/
+├─ jsonschema/            ← one folder per generator
+├─ shacl/
+├─ owl/
+└─ static/visualization/  ← diagrams
+```
+
+### `vocabularies`
+
+The schemas that get their own diagram, ontology or spec section.
+Add one entry per schema. At least one is required.
+
+```yaml
+vocabularies:
+  - schema: resources/schemas/main.yaml  # required
+    prefix: main                         # required, unique
+    diagram: main.svg                    # optional
+    ontology: main.ttl                   # optional
+```
+
+### `generators`
+
+Here you can define what outputs you want. Below a list of outputs that are supported by the tool.
+You just have to list its name, even with nothing after it:
+
+```yaml
+generators:
+  jsonschema:
+    top_class: MyThing
+  shacl:          # no settings needed
+```
+
+But for some outputs some fields needed for generation process. Look into the table depending which files you want to generate.
+
+
+| Generator | Produces | Details |
+|---|---|---|
+| `jsonschema` | JSON Schema | [JSON Schema](generators/jsonschema.md) |
+| `visualization` | SVG class diagrams | [SVG diagrams](generators/visualization.md) |
+| `spec` | HTML specification | [HTML specification](generators/spec.md) |
+| `shacl` | SHACL shapes | [SHACL shapes](generators/shacl.md) |
+| `jsonldcontext` | JSON-LD context | [JSON-LD context](generators/jsonldcontext.md) |
+| `owl` | OWL ontologies | [OWL ontologies](generators/owl.md) |
+| `linkml` | Merged LinkML schema | [Merged LinkML schema](generators/linkml.md) |
+
+## Example: the WoT Thing Description
+
+This is the config of the WoT Thing Description, the project this tool was built for.
+
+```text
+wot-toolchain.yaml
+├─ root_schema    thing_description.yaml (imports the other three)
+├─ vocabularies   td · hctl · wotsec · jsonschema
+└─ generators     all seven, including the HTML spec
+```
 
 ```yaml
 # wot-toolchain config of the WoT Thing Description.
@@ -82,74 +182,8 @@ generators:
     assertions_csv: resources/gens/assertions/assertions.csv
 ```
 
-The format is defined by the LinkML schema [`src/wot_toolchain/schemas/config.yaml`](https://github.com/w3c/wot-thing-description-toolchain-tmp/blob/main/src/wot_toolchain/schemas/config.yaml). An unknown or misspelled key stops the run with exit status 3.
+Run it from the folder that holds the config:
 
-## Top level
-
-| Key | Required | Meaning |
-|---|---|---|
-| `root_schema` | yes | Schema the generators read, with everything it imports |
-| `output_dir` | yes | Directory of the generated artifacts |
-| `vocabularies` | yes | One entry per vocabulary schema |
-| `generators` | yes | Generators to run; a generator runs when its key is present |
-
-## `vocabularies`
-
-```yaml
-  - schema: resources/schemas/hypermedia.yaml
-    prefix: hctl
-    diagram: hctl.svg
-    ontology: hctl.ttl
+```bash
+wot-toolchain generate-wot-resources -c wot-toolchain.yaml
 ```
-
-| Key | Required | Meaning |
-|---|---|---|
-| `schema` | yes | Path of the schema; unique among the vocabularies |
-| `prefix` | yes | The schema's `default_prefix`; unique among the vocabularies |
-| `diagram` | no | File name of its class diagram, in `<output_dir>/static/visualization/` |
-| `ontology` | no | File name of its OWL ontology, in `<output_dir>/owl/` |
-
-## `generators`
-
-A key without settings, such as `jsonldcontext:`, `shacl:` or `linkml:`, just enables the generator. `jsonschema` and `spec` must have settings.
-
-### `jsonschema`
-
-| Key | Required | Meaning |
-|---|---|---|
-| `top_class` | yes | Class that the root of the JSON Schema describes (`JsonThing`) |
-| `schema` | no | Schema to generate from instead of `root_schema` (the [profile](concepts.md#json-schema-profile)) |
-
-### `owl`
-
-| Key | Values | Meaning |
-|---|---|---|
-| `metadata_profile` | `linkml` (default), `rdfs` | `rdfs` writes descriptions as `rdfs:comment` |
-| `only_root_schema` | `false` (default), `true` | `true`: each ontology defines only its own vocabulary's terms |
-| `permissible_values` | `class` (default), `individual`, `instance` | `instance`: enum values become individuals of the enum class |
-
-### `visualization` and `spec` range labels
-
-`range_labels` maps a LinkML range to the text shown as its type, so the diagrams and tables read like the published specification:
-
-```yaml
-    range_labels:
-      uri: anyURI
-      decimal: double
-```
-
-### `spec`
-
-| Key | Required | Meaning |
-|---|---|---|
-| `template` | yes | HTML template of the specification |
-| `output` | yes | Generated specification |
-| `sections` | yes | Template section `id` → vocabulary `schema` whose tables fill it; the schema must be listed under `vocabularies` |
-| `prose` | no | Directory of `<Class>.html` / `<Class>.intro.html` prose files |
-| `snippets` | no | Directory of the examples behind `%snippet('name')%` |
-| `figures` | no | Hand-drawn figures, copied next to the class diagrams |
-| `glossary` | no | Glossary used for cross-references |
-| `assertions_csv` | no | Where to write the assertion inventory |
-| `extra_asserts` | no | Tested assertions that are not in the specification, added to the CSV |
-| `default_values_anchor` | no | Section that a "with default" table cell links to |
-| `range_labels` | no | Type column labels, as above |

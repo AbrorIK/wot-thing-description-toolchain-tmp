@@ -14,28 +14,23 @@ site_dir = "site"
 
 # Broken links and anchors between documents fail the build.
 strict = false
-
 nav = [
-  { "Home" = "index.md" },
-  { "Getting started" = "getting-started.md" },
-  { "Concepts" = "concepts.md" },
+  { "Overview" = "index.md" },
+  { "Install" = "install.md" },
   { "Configuration" = "configuration.md" },
-  { "Examples" = [
-    { "Add a property" = "examples/add-property.md" },
-    { "Add a class or enum" = "examples/add-class-or-enum.md" },
-    { "Add a snippet" = "examples/add-snippet.md" },
-    { "Check a change" = "examples/check-a-change.md" },
+  { "Generators" = [
+    { "JSON Schema" = "generators/jsonschema.md" },
+    { "SHACL shapes" = "generators/shacl.md" },
+    { "JSON-LD context" = "generators/jsonldcontext.md" },
+    { "OWL ontologies" = "generators/owl.md" },
+    { "Merged LinkML schema" = "generators/linkml.md" },
+    { "SVG diagrams" = "generators/visualization.md" },
+    { "HTML specification" = [
+      { "Overview" = "generators/spec.md" },
+      { "Snippets" = "generators/spec-snippets.md" },
+    ] },
   ] },
-  { "Reference" = [
-    { "Command line" = "reference/cli.md" },
-    { "Outputs" = "reference/outputs.md" },
-    { "Schema conventions" = "reference/schema-conventions.md" },
-    { "Annotations" = "reference/annotations.md" },
-    { "Specification annotations" = "reference/spec-annotations.md" },
-    { "Snippet metadata" = "reference/snippets.md" },
-    { "Differences from upstream" = "reference/differences.md" },
-  ] },
-  { "Contribute to the toolchain" = [
+  { "Contribute" = [
     { "Setup and tests" = "contributing/setup.md" },
     { "Architecture" = "contributing/architecture.md" },
     { "LinkML gaps" = "contributing/linkml-gaps.md" },
