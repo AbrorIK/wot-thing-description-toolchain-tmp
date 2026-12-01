@@ -1,10 +1,6 @@
-# Set up a checkout
+# Setup and tests
 
-This section is for people who work on the toolchain itself: its Python code, its tests and these pages. To use the toolchain in your own repository, see [Getting started](../getting-started.md) instead.
-
-## Install
-
-You need the [requirements](../getting-started.md#requirements) from Getting started. Clone the repository and install the toolchain with its pre-commit hooks:
+## Set up
 
 ```bash
 git clone https://github.com/w3c/wot-thing-description-toolchain-tmp.git
@@ -13,31 +9,51 @@ uv sync --locked
 uvx pre-commit install
 ```
 
-`pre-commit` is not a project dependency, so `uvx` runs it from its own environment. The hooks run `ruff --fix` and `ruff-format` on Python files, and `linkml-lint` on the four vocabulary schemas (`thing_description`, `hypermedia`, `wot_security`, `jsonschema`) when a YAML file under `resources/schemas/` changes.
-
-In a checkout, prefix each `wot-toolchain` command with `uv run`.
-
-## `resources/upstream/`
-
-`resources/upstream/` holds W3C reference files copied from `w3c/wot-thing-description`: the td-next JSON Schema, the TM JSON Schema, the assertion inventory and the specification HTML, which the tests compare against. `extra-asserts.html` is also an input of the spec build (`generators.spec.extra_asserts`), the TM JSON Schema is read by `scripts/validate_snippets.py`, and `html/index.template.html` is the source of `scripts/prepare_upstream_template.py`. See `resources/upstream/README.md`.
+The hooks run `ruff --fix`, `ruff-format`, and `linkml-lint` on the four vocabulary schemas.
 
 ## Generate and test
 
 ```bash
 uv run wot-toolchain generate-wot-resources
-uv run pytest tests/
+uv run python scripts/validate_snippets.py
+uv run pytest
 ```
 
-The outputs land under `resources/gens`; do not edit them. Most tests read these files, so generate before running the suite. To check the snippets against the generated JSON Schema, run `uv run python scripts/validate_snippets.py`. How the tests are organised, and what to do when one fails, is in [Testing](testing.md). `scripts/README.md` describes the other scripts: `prepare_upstream_template.py` turns the upstream template into `resources/index.template.html`, and `migrate_snippets_to_manifest.py` is a one-time migration of the snippets to `_snippets.yaml`.
+Most tests read `resources/gens/`, so generate first.
 
-## The Thing Description files in this repository
+## Tests
 
-Until they move to [`w3c/wot-thing-description`](https://github.com/w3c/wot-thing-description), the Thing Description schemas, specification template and snippets live here: `resources/schemas/`, `resources/index.template.html` and `resources/snippets/`. The [Editing schemas](../editing-schemas/first-change.md) pages use these paths.
+| Folder | Checks |
+|---|---|
+| `tests/unit/` | CLI, transforms, RDF terms, SHACL post-steps, snippet metadata, spec defaults; no generated files needed |
+| `tests/conformance/` | TD instances in `tests/resources/td/<topic>/{valid,invalid}/` against the generated JSON Schema, and verdicts against upstream |
+| `tests/goldens/` | Snapshots, upstream specification HTML and assertion inventory, snippets, approved divergences |
 
-## Preview these pages
+| Data | Updated |
+|---|---|
+| `tests/resources/snapshots/` | `uv run pytest tests/goldens/test_snapshots.py --update-goldens`, after review |
+| `tests/resources/approved_divergences/` | by hand, with maintainer approval |
+| `resources/upstream/` | never by a test; maintainer approval only |
+
+To add a test instance, drop a `.jsonld` file into `valid/` or `invalid/` of its topic.
+
+## CI
+
+`.github/workflows/main.yaml`:
+
+| Job | Does |
+|---|---|
+| `static-analysis` | ruff, mypy, LinkML lint (non-blocking), strict docs build |
+| `build` | generate, validate snippets, check artifacts, build package |
+| `tests` | `uv run pytest` |
+| `deploy-pages` | on `main`: publish `resources/gens/` |
+
+`deploy-docs.yaml` publishes this site; `release.yaml` attaches `jsonschema.json` to a release.
+
+## This site
 
 ```bash
 uv run --group docs zensical serve
 ```
 
-This serves the site at <http://127.0.0.1:8000/> and rebuilds on every change under `docs/`. CI builds it with `uv run --group docs zensical build --strict`, which fails on a broken link or anchor.A new page must be added to `nav` in `zensical.toml`.
+Add a new page to `nav` in `zensical.toml`. CI builds with `--strict`, which fails on a broken link.

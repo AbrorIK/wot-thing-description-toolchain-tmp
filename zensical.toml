@@ -18,35 +18,27 @@ strict = false
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started.md" },
-  { "Editing schemas" = [
-    "editing-schemas/first-change.md",
-    "editing-schemas/schema-changes.md",
-    "editing-schemas/snippets.md",
-    "editing-schemas/owl.md",
-    "editing-schemas/checking-a-change.md",
+  { "Concepts" = "concepts.md" },
+  { "Configuration" = "configuration.md" },
+  { "Examples" = [
+    { "Add a property" = "examples/add-property.md" },
+    { "Add a class or enum" = "examples/add-class-or-enum.md" },
+    { "Add a snippet" = "examples/add-snippet.md" },
+    { "Check a change" = "examples/check-a-change.md" },
   ] },
   { "Reference" = [
-    "reference/cli.md",
-    "reference/annotations.md",
-    "reference/annotations-spec.md",
-    "reference/naming-conventions.md",
-    "reference/linkml-cheatsheet.md",
-    "reference/glossary.md",
+    { "Command line" = "reference/cli.md" },
+    { "Outputs" = "reference/outputs.md" },
+    { "Schema conventions" = "reference/schema-conventions.md" },
+    { "Annotations" = "reference/annotations.md" },
+    { "Specification annotations" = "reference/spec-annotations.md" },
+    { "Snippet metadata" = "reference/snippets.md" },
+    { "Differences from upstream" = "reference/differences.md" },
   ] },
-  { "Differences from TD 1.1" = [
-    "differences/index.md",
-    { "JSON Schema" = "differences/json-schema.md" },
-    { "JSON-LD context" = "differences/jsonld-context.md" },
-    { "OWL" = "differences/owl.md" },
-    { "SHACL" = "differences/shacl.md" },
-  ] },
-  { "Contribute to the tool" = [
-    "contributing/setup.md",
-    "contributing/architecture.md",
-    "contributing/postprocessors.md",
-    "contributing/testing.md",
-    "contributing/linkml-gaps.md",
-    "contributing/linkml-issue-drafts.md",
+  { "Contribute to the toolchain" = [
+    { "Setup and tests" = "contributing/setup.md" },
+    { "Architecture" = "contributing/architecture.md" },
+    { "LinkML gaps" = "contributing/linkml-gaps.md" },
   ] },
 ]
 

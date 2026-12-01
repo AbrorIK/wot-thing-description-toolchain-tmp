@@ -71,13 +71,13 @@ If `pre-commit` is not installed: `uv tool install pre-commit` or `pip install p
 
 ## The Postprocessor Pattern
 
-See [Postprocessors](docs/contributing/postprocessors.md) for when and how to write postprocessors. See [LinkML gaps](docs/contributing/linkml-gaps.md) for documented generator limitations.
+See [Where a fix goes](docs/contributing/architecture.md#where-a-fix-goes) for when and how to write postprocessors. See [LinkML gaps](docs/contributing/linkml-gaps.md) for documented generator limitations.
 
 Never edit files under `resources/gens/` directly — they are overwritten on every run.
 
 ## Custom LinkML Annotations
 
-See [Annotations](docs/reference/annotations.md) and [Specification annotations](docs/reference/annotations-spec.md) for the full annotation API, examples, and decision principles. See [Naming conventions](docs/reference/naming-conventions.md) for schema structural rules, `inlined`/`identifier` patterns, and checklists.
+See [Annotations](docs/reference/annotations.md) and [Specification annotations](docs/reference/spec-annotations.md) for the full annotation API, examples, and decision principles. See [Schema conventions](docs/reference/schema-conventions.md) for schema structural rules, `inlined`/`identifier` patterns, and checklists.
 
 ## Testing and Quality
 
@@ -212,7 +212,7 @@ The hand-drawn spec figures live in `resources/static/visualization/` (copied fr
 - Metadata (id, title, hide_paths, show_paths) lives in `_snippets.yaml`, not in the JSON file.
 - Snippet `id` must be unique across all snippets and not conflict with IDs in `index.template.html`.
 - Set `validate: false` only for non-TD/TM snippets (e.g., partial examples).
-- See [Snippets](docs/editing-schemas/snippets.md) for worked examples.
+- See [Snippets](docs/examples/add-snippet.md) for worked examples.
 
 ## General Project Conventions
 

@@ -117,7 +117,7 @@ uv run pytest tests/ -v
 uv run ruff check .
 ```
 
-Before changing a schema or generator, read the [documentation](docs/index.md): [Editing schemas](docs/editing-schemas/first-change.md), [Naming conventions](docs/reference/naming-conventions.md), [Annotations](docs/reference/annotations.md), [Postprocessors](docs/contributing/postprocessors.md) and [Snippets](docs/editing-schemas/snippets.md). For documented LinkML limitations and workarounds, see [LinkML gaps](docs/contributing/linkml-gaps.md). Files under `resources/gens/` are generated outputs and should not be edited manually. Each postprocessor should document the LinkML limitation it addresses.
+Before changing a schema or generator, read the [documentation](docs/index.md): [Examples](docs/examples/add-property.md), [Schema conventions](docs/reference/schema-conventions.md), [Annotations](docs/reference/annotations.md), [Where a fix goes](docs/contributing/architecture.md#where-a-fix-goes) and [Snippets](docs/examples/add-snippet.md). For documented LinkML limitations and workarounds, see [LinkML gaps](docs/contributing/linkml-gaps.md). Files under `resources/gens/` are generated outputs and should not be edited manually. Each postprocessor should document the LinkML limitation it addresses.
 
 ## Current Status
 
