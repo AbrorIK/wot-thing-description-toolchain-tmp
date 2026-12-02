@@ -3,6 +3,10 @@
 Your project needs a `wot-toolchain.yaml` file at its root.
 It tells the toolchain which schemas to read, what to generate and where.
 
+!!! note "Before you start"
+    You need at least one LinkML schema. See [Writing a schema](writing-a-schema.md).
+    New to LinkML? Start with the [LinkML tutorial](https://linkml.io/linkml/intro/tutorial.html).
+
 ## Project structure
 
 ```text
@@ -92,15 +96,6 @@ But for some outputs some fields needed for generation process. Look into the ta
 | `linkml` | Merged LinkML schema | [Merged LinkML schema](generators/linkml.md) |
 
 ## Example: the WoT Thing Description
-
-This is the config of the WoT Thing Description, the project this tool was built for.
-
-```text
-wot-toolchain.yaml
-├─ root_schema    thing_description.yaml (imports the other three)
-├─ vocabularies   td · hctl · wotsec · jsonschema
-└─ generators     all seven, including the HTML spec
-```
 
 ```yaml
 # wot-toolchain config of the WoT Thing Description.

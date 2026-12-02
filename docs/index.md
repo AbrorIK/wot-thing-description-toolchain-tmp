@@ -7,4 +7,4 @@ Artifacts can be html, JSON Schema, SVG diagrams and many more. This tool is boa
 
 ## Where to start
 
-First you need to [install](install.md) the tool and [configure](configuration.md) it in your project.
+First you need to [install](install.md) the tool, [write a LinkML schema](writing-a-schema.md) and [configure](configuration.md) it in your project.

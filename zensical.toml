@@ -17,6 +17,7 @@ strict = false
 nav = [
   { "Overview" = "index.md" },
   { "Install" = "install.md" },
+  { "Writing a schema" = "writing-a-schema.md" },
   { "Configuration" = "configuration.md" },
   { "Generators" = [
     { "JSON Schema" = "generators/jsonschema.md" },
