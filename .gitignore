@@ -155,3 +155,7 @@ backup/
 
 # Test artifacts
 tests/src/jsonld_context_fixes.txt
+
+# Docs site output and build cache (uv run --group docs zensical build)
+site/
+.cache/
